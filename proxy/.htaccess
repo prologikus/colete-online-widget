@@ -1,0 +1,15 @@
+# Deny direct access to config files
+<Files "config.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "config.example.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "token_cache.json">
+    Order Allow,Deny
+    Deny from all
+</Files>
