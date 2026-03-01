@@ -4,36 +4,525 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Colete-Online Widget - Demo</title>
+    <link rel="stylesheet" href="../src/widget.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding: 40px 20px; }
-        .container { max-width: 600px; margin: 0 auto; }
-        h1 { font-size: 1.5rem; margin-bottom: 8px; }
-        p.subtitle { color: #666; margin-bottom: 24px; }
-        #output { margin-top: 24px; background: #1a1a2e; color: #0f0; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; white-space: pre-wrap; display: none; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            min-height: 100vh;
+        }
+
+        /* --- Top Bar --- */
+
+        .demo-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .demo-topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-topbar-title span {
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .demo-dark-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms ease;
+            user-select: none;
+        }
+
+        .demo-dark-toggle:hover {
+            background: #e5e7eb;
+        }
+
+        .demo-dark-toggle.active {
+            background: #1f2937;
+            color: #f9fafb;
+            border-color: #374151;
+        }
+
+        .demo-dark-toggle svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* --- Main Layout --- */
+
+        .demo-layout {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .demo-layout {
+                grid-template-columns: 260px 1fr;
+                gap: 32px;
+            }
+        }
+
+        /* --- Sidebar Controls --- */
+
+        .demo-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .demo-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .demo-card-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #9ca3af;
+            margin-bottom: 14px;
+        }
+
+        .demo-info-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #6b7280;
+        }
+
+        .demo-info-text code {
+            background: #f3f4f6;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #374151;
+        }
+
+        /* --- Product Selector --- */
+
+        .demo-product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .demo-product-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            background: #f9fafb;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 150ms ease;
+            text-align: left;
+        }
+
+        .demo-product-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .demo-product-btn.active {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1d4ed8;
+        }
+
+        .demo-product-btn .demo-product-weight {
+            font-size: 12px;
+            font-weight: 600;
+            color: #9ca3af;
+            flex-shrink: 0;
+        }
+
+        .demo-product-btn.active .demo-product-weight {
+            color: #2563eb;
+        }
+
+        /* --- Custom Weight --- */
+
+        .demo-custom-weight {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .demo-custom-weight label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .demo-custom-weight input {
+            width: 80px;
+            height: 34px;
+            padding: 0 10px;
+            font-family: inherit;
+            font-size: 13px;
+            color: #374151;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        .demo-custom-weight input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .demo-custom-weight .demo-unit {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        /* --- Current Weight Badge --- */
+
+        .demo-weight-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 6px 12px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #166534;
+        }
+
+        .demo-weight-badge strong {
+            font-weight: 700;
+        }
+
+        /* --- Main Content --- */
+
+        .demo-main {
+            min-width: 0;
+        }
+
+        /* --- Event Output --- */
+
+        .demo-output-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .demo-output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .demo-output-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+        }
+
+        .demo-output-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: background 300ms ease;
+        }
+
+        .demo-output-dot.active {
+            background: #16a34a;
+            box-shadow: 0 0 6px rgba(22, 163, 74, 0.4);
+        }
+
+        #output {
+            padding: 16px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            background: #0d1117;
+            min-height: 80px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        #output:empty::before {
+            content: "Niciun eveniment emis inca.\aCompleteaza fluxul din widget pentru a vedea datele emise.";
+            white-space: pre-wrap;
+            color: #484f58;
+            font-style: italic;
+        }
+
+        .output-timestamp {
+            color: #484f58;
+        }
+
+        .output-event-name {
+            color: #79c0ff;
+            font-weight: 600;
+        }
+
+        .output-key {
+            color: #d2a8ff;
+        }
+
+        .output-string {
+            color: #a5d6ff;
+        }
+
+        .output-number {
+            color: #79c0ff;
+        }
+
+        .output-null {
+            color: #484f58;
+        }
+
+        /* --- Scrollbar --- */
+
+        #output::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #output::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #output::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 3px;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Colete-Online Widget Demo</h1>
-        <p class="subtitle">Widget-ul de mai jos este plug-and-play. Integreaza-l pe orice site static.</p>
 
-        <div id="colete-online-shipping"
-             data-proxy-url="http://localhost:8080/proxy.php"
-             data-weight="0.5"
-             data-country="RO">
+    <!-- Top Bar -->
+    <div class="demo-topbar">
+        <div class="demo-topbar-title">
+            Colete-Online Widget <span>Demo</span>
+        </div>
+        <button class="demo-dark-toggle" id="darkToggle" type="button">
+            <svg id="darkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            Dark Mode
+        </button>
+    </div>
+
+    <!-- Layout -->
+    <div class="demo-layout">
+
+        <!-- Sidebar -->
+        <div class="demo-sidebar">
+
+            <!-- Instructions -->
+            <div class="demo-card">
+                <div class="demo-card-title">Despre</div>
+                <div class="demo-info-text">
+                    Aceasta este o pagina de demo pentru widget-ul de livrare Colete-Online.
+                    Selecteaza un produs pentru a simula greutati diferite, apoi parcurge fluxul din widget.
+                    Evenimentul <code>colete-online:selected</code> va fi afisat mai jos.
+                </div>
+            </div>
+
+            <!-- Product Selector -->
+            <div class="demo-card">
+                <div class="demo-card-title">Produs simulat</div>
+                <div class="demo-product-list">
+                    <button class="demo-product-btn active" data-weight="0.3" type="button">
+                        Jeleuri Probiotice
+                        <span class="demo-product-weight">0.3 kg</span>
+                    </button>
+                    <button class="demo-product-btn" data-weight="0.2" type="button">
+                        Benzi Albire PAP+
+                        <span class="demo-product-weight">0.2 kg</span>
+                    </button>
+                    <button class="demo-product-btn" data-weight="2.5" type="button">
+                        Aspirator UV-C 400W
+                        <span class="demo-product-weight">2.5 kg</span>
+                    </button>
+                </div>
+                <div class="demo-custom-weight">
+                    <label for="customWeight">Custom:</label>
+                    <input type="number" id="customWeight" min="0.1" max="50" step="0.1" placeholder="0.5">
+                    <span class="demo-unit">kg</span>
+                </div>
+                <div class="demo-weight-badge" id="weightBadge">
+                    Greutate activa: <strong id="weightValue">0.3</strong> kg
+                </div>
+            </div>
+
         </div>
 
-        <div id="output"></div>
+        <!-- Main -->
+        <div class="demo-main">
+
+            <!-- Widget Container -->
+            <div id="colete-online-shipping"
+                 data-proxy-url="http://localhost:8080/proxy.php"
+                 data-weight="0.3"
+                 data-country="RO">
+            </div>
+
+            <!-- Event Output -->
+            <div class="demo-output-card">
+                <div class="demo-output-header">
+                    <div class="demo-output-title">Event Output</div>
+                    <div class="demo-output-dot" id="outputDot"></div>
+                </div>
+                <div id="output"></div>
+            </div>
+
+        </div>
+
     </div>
 
     <script src="../src/widget.js"></script>
     <script>
-        document.addEventListener('colete-online:selected', (e) => {
-            const out = document.getElementById('output');
-            out.style.display = 'block';
-            out.textContent = 'Event: colete-online:selected\n' + JSON.stringify(e.detail, null, 2);
-        });
+        (function () {
+            var widget = document.getElementById('colete-online-shipping');
+            var darkToggle = document.getElementById('darkToggle');
+            var darkIcon = document.getElementById('darkIcon');
+            var output = document.getElementById('output');
+            var outputDot = document.getElementById('outputDot');
+            var weightValue = document.getElementById('weightValue');
+            var customWeightInput = document.getElementById('customWeight');
+            var productBtns = document.querySelectorAll('.demo-product-btn');
+
+            // --- Dark Mode Toggle ---
+
+            var sunPath = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+            var moonPath = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+            darkToggle.addEventListener('click', function () {
+                var isDark = widget.classList.toggle('col-dark');
+                darkToggle.classList.toggle('active', isDark);
+                darkIcon.innerHTML = isDark ? sunPath : moonPath;
+            });
+
+            // --- Weight Selector ---
+
+            function setWeight(w) {
+                var weight = parseFloat(w);
+                if (isNaN(weight) || weight <= 0) return;
+                widget.setAttribute('data-weight', weight.toString());
+                weightValue.textContent = weight;
+            }
+
+            productBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    productBtns.forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    customWeightInput.value = '';
+                    setWeight(btn.getAttribute('data-weight'));
+                });
+            });
+
+            customWeightInput.addEventListener('input', function () {
+                var val = parseFloat(customWeightInput.value);
+                if (!isNaN(val) && val > 0) {
+                    productBtns.forEach(function (b) { b.classList.remove('active'); });
+                    setWeight(val);
+                }
+            });
+
+            // --- Event Output ---
+
+            function syntaxHighlight(json) {
+                return json.replace(
+                    /("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")\s*:/g,
+                    '<span class="output-key">$1</span>:'
+                ).replace(
+                    /:\s*("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")/g,
+                    ': <span class="output-string">$1</span>'
+                ).replace(
+                    /:\s*(-?\d+\.?\d*)/g,
+                    ': <span class="output-number">$1</span>'
+                ).replace(
+                    /:\s*null/g,
+                    ': <span class="output-null">null</span>'
+                );
+            }
+
+            document.addEventListener('colete-online:selected', function (e) {
+                var now = new Date();
+                var time = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                var json = JSON.stringify(e.detail, null, 2);
+                var highlighted = syntaxHighlight(json);
+
+                output.innerHTML =
+                    '<span class="output-timestamp">[' + time + ']</span> ' +
+                    '<span class="output-event-name">colete-online:selected</span>\n' +
+                    highlighted;
+
+                outputDot.classList.add('active');
+                setTimeout(function () {
+                    outputDot.classList.remove('active');
+                }, 3000);
+            });
+
+        })();
     </script>
 </body>
 </html>
